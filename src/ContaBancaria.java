@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -6,12 +7,7 @@ public class ContaBancaria {
     private String titular;
     private int numeroConta;
     private double saldo;
-
-    private Map <String,Integer> extratoTitular = new HashMap<>();
-    private Map <String,Integer> extratoSaldo = new HashMap<>();
-    private Map <String,String> extratoRemetente = new HashMap<>();
-
-    private List<Map> extrato = List.of();
+    private List<String> extrato = new ArrayList<>();
 
     public ContaBancaria(String titular, int numeroConta, double saldo){
         this.titular = titular;
@@ -22,32 +18,47 @@ public class ContaBancaria {
     public void depositar(double valor){
         if (valor > 0){
             saldo += valor;
+            extrato.add("usuário: " + titular + ",ação: depositar, valor: " + valor);
         }
-        throw new RuntimeException("valor insuficiente");
+        else {
+            throw new RuntimeException("saldo insuficiente");
+        }
+
     }
 
     public void sacar(double valor){
         if(valor < saldo){
             saldo -= valor;
+            extrato.add("usuário: " + titular + ",ação: saque, valor: " + valor);
         }
-        throw new RuntimeException("valor insuficiente");
+        else {
+            throw new RuntimeException("saldo insuficiente");
+        }
+
     }
 
     public double verSaldo(){
         return saldo;
     }
 
-    private void receber(double valor){
-        saldo += valor;
+    private void receber(double valor,String remetente){
+        extrato.add("usuário: " + titular + ",ação: +transferencia, valor: " + valor + ",remetente: " + remetente);
     }
 
-    public void transferir (ContaBancaria conta, double valor){
+    public void transferir(ContaBancaria conta, double valor){
         if (valor < saldo){
-            conta.receber(valor);
+            conta.saldo += valor;
+            saldo -= valor;
+            conta.receber(valor,titular);
+            extrato.add("usuário: " + titular + ",ação: -transferencia, valor: " + valor + ",remetente: " + conta.titular);
         }
-        throw new RuntimeException("saldo insuficiente");
+
     }
 
-    public List(String) verExtrato()
+    public List<String> verExtrato(){
+        return extrato;
+    }
+
+
 
 }
